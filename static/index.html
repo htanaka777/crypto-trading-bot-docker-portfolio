@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Phemex取引ボットの安全な公開デモ">
+  <title>Phemex Trading Bot Portfolio</title>
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">AUTOMATED TRADING SYSTEM</p>
+      <h1>Phemex Trading Bot Portfolio</h1>
+    </div>
+    <div class="header-actions">
+      <span id="mode-badge" class="badge badge-demo">DEMO</span>
+      <span id="order-badge" class="badge badge-safe">外部注文なし</span>
+      <a class="icon-link" href="/docs" title="APIドキュメント" aria-label="APIドキュメント">
+        <span aria-hidden="true">API</span>
+      </a>
+    </div>
+  </header>
+
+  <main>
+    <section id="demo-controls" class="control-band" aria-labelledby="demo-title">
+      <div>
+        <h2 id="demo-title">取引シナリオ</h2>
+        <p>固定されたBTC/USDTシグナルを使い、注文状態の遷移を安全に再現します。</p>
+      </div>
+      <div class="scenario-actions">
+        <button id="run-tp" class="button button-profit" type="button">
+          <span class="button-icon" aria-hidden="true">↗</span>
+          利益確定シナリオ
+        </button>
+        <button id="run-sl" class="button button-loss" type="button">
+          <span class="button-icon" aria-hidden="true">↘</span>
+          損切りシナリオ
+        </button>
+      </div>
+    </section>
+
+    <section id="testnet-controls" class="control-band testnet-band" aria-labelledby="testnet-title" hidden>
+      <div class="testnet-copy">
+        <h2 id="testnet-title">Phemex Testnet接続</h2>
+        <p>Testnetではデモシナリオを使用しません。最初にAPI認証を確認してください。</p>
+        <p id="connection-status" class="connection-status">未確認</p>
+      </div>
+      <div class="testnet-actions">
+        <label class="key-field" for="admin-key">
+          <span>管理キー</span>
+          <input id="admin-key" type="password" autocomplete="off" placeholder="ADMIN_API_KEY">
+        </label>
+        <button id="check-connection" class="button button-primary" type="button">接続を確認</button>
+        <a class="button button-secondary" href="/docs">API操作画面</a>
+      </div>
+    </section>
+
+    <section class="metrics" aria-label="取引集計">
+      <div class="metric">
+        <span>総取引</span>
+        <strong id="stat-total">0</strong>
+      </div>
+      <div class="metric">
+        <span>進行中</span>
+        <strong id="stat-open">0</strong>
+      </div>
+      <div class="metric metric-positive">
+        <span>利益確定</span>
+        <strong id="stat-tp">0</strong>
+      </div>
+      <div class="metric metric-negative">
+        <span>損切り</span>
+        <strong id="stat-sl">0</strong>
+      </div>
+    </section>
+
+    <section id="demo-workspace" class="workspace">
+      <div class="chart-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">BTC / USDT</p>
+            <h2>価格推移デモ</h2>
+          </div>
+          <div id="scenario-result" class="result-label">シナリオを選択してください</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="price-chart" width="900" height="360" aria-label="価格推移チャート"></canvas>
+        </div>
+        <ol id="timeline" class="timeline" aria-label="注文ライフサイクル">
+          <li><span>1</span><b>シグナル受信</b></li>
+          <li><span>2</span><b>エントリー発注</b></li>
+          <li><span>3</span><b>TP / SL設定</b></li>
+          <li><span>4</span><b>決済</b></li>
+        </ol>
+      </div>
+
+      <aside class="event-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">EVENT STREAM</p>
+            <h2>処理イベント</h2>
+          </div>
+          <span id="system-status" class="status-dot">稼働中</span>
+        </div>
+        <div id="event-log" class="event-log" aria-live="polite">
+          <p class="event-empty">デモを実行すると、ここに処理内容が表示されます。</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="table-section">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RECENT ACTIVITY</p>
+          <h2>取引履歴</h2>
+        </div>
+        <button id="refresh" class="icon-button" type="button" title="更新" aria-label="更新">↻</button>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>銘柄</th>
+              <th>方向</th>
+              <th>状態</th>
+              <th>エントリー</th>
+              <th>決済</th>
+              <th>損益</th>
+              <th>更新日時</th>
+            </tr>
+          </thead>
+          <tbody id="trade-rows">
+            <tr><td colspan="8" class="empty-cell">取引履歴を読み込んでいます。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>FastAPI · SQLite · CCXT · Docker Compose</span>
+    <span>デモモードではPhemex APIへ注文を送信しません。</span>
+  </footer>
+
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

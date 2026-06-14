@@ -1,0 +1,47 @@
+services:
+  trading-bot:
+    build:
+      context: .
+      target: runtime
+    ports:
+      - "${API_PORT:-8000}:8000"
+    environment:
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      DEMO_MODE: ${DEMO_MODE:-true}
+      ADMIN_API_KEY: ${ADMIN_API_KEY:-}
+      PHEMEX_API_KEY: ${PHEMEX_API_KEY:-}
+      PHEMEX_API_SECRET: ${PHEMEX_API_SECRET:-}
+      PHEMEX_TESTNET: ${PHEMEX_TESTNET:-true}
+      DB_PATH: /app/data/sw_trading.db
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MONITOR_INTERVAL_SEC: ${MONITOR_INTERVAL_SEC:-5}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+      WRITE_RATE_LIMIT_REQUESTS: ${WRITE_RATE_LIMIT_REQUESTS:-10}
+      WRITE_RATE_LIMIT_WINDOW_SEC: ${WRITE_RATE_LIMIT_WINDOW_SEC:-60}
+    volumes:
+      - trading_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+  test:
+    profiles:
+      - test
+    build:
+      context: .
+      target: test
+    environment:
+      DEMO_MODE: "true"
+      DB_PATH: /tmp/test.db
+
+volumes:
+  trading_data:
